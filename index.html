@@ -723,40 +723,52 @@
         <label style="display:block; font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--steel); margin-bottom:7px;">Order Items</label>
         <div id="dpItemsList"></div>
         <button type="button" class="dpitem-addbtn" id="dpAddItem">+ Add item</button>
-        <label class="dp-fee-toggle">
-          <input type="checkbox" id="fMockupFee">
-          <span>Apply Design/Template/Mockup Fee (₱560)</span>
-        </label>
-        <label class="dp-fee-toggle">
-          <input type="checkbox" id="fNeedsOR">
-          <span>Needs OR &mdash; show BIR info &amp; QR on receipt</span>
-        </label>
+        <input type="checkbox" id="fMockupFee" style="display:none;">
+        <input type="checkbox" id="fNeedsOR" style="display:none;">
 
-        <div id="discountSection">
+        <label style="display:block; font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--steel); margin-bottom:7px;">Order Adjustments</label>
+        <div class="typeToggle" style="margin-bottom:8px;">
+          <button type="button" id="feeToggleBtn">+ Design Fee</button>
+          <button type="button" id="discountToggleBtn">+ Discount</button>
+        </div>
+        <div class="typeToggle" style="grid-template-columns:1fr; margin-bottom:14px;">
+          <button type="button" id="orToggleBtn">+ Needs OR</button>
+        </div>
+
+        <div id="discountSection" style="display:none;">
           <label style="display:block; font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--steel); margin-bottom:7px;">Discount (optional)</label>
           <div id="discountList"></div>
           <button type="button" class="dpitem-addbtn" id="discountAddBtn">+ Add discount</button>
         </div>
 
         <div class="field" id="grandTotalField">
-          <label style="font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--steel);">Grand Total <span style="color:var(--frost-dim); text-transform:none; letter-spacing:0;">(auto-sums from items — edit to override)</span></label>
+          <label style="font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--steel);">Grand Total <span style="color:var(--frost-dim); text-transform:none; letter-spacing:0;">(auto-sums from items — edit to override)</span> <a href="#" id="clearGrandTotal" style="float:right; text-transform:none; letter-spacing:0; color:var(--ice); text-decoration:underline;">Clear</a></label>
           <input type="number" id="fGrandTotal" step="0.01" min="0">
         </div>
-        <div class="dp-pct-row" id="dpPctRow">
-          <label style="font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--steel);">DP %</label>
-          <input type="number" id="fDpPct" value="50" min="0" max="100" step="1">
-          <span id="dpSummary">Grand total ₱0.00 — DP ₱0.00</span>
+
+        <label style="display:block; font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--steel); margin:14px 0 7px;">Payment Details</label>
+        <div class="typeToggle" style="margin-bottom:8px;">
+          <button type="button" id="amountDueToggleBtn">+ Edit Amount Due</button>
+          <button type="button" id="downpaymentToggleBtn">+ Downpayment</button>
         </div>
 
-        <div class="field" id="receivedAmountField">
-          <label style="font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--steel);">Amount Received <span style="color:var(--frost-dim); text-transform:none; letter-spacing:0;">(auto from DP% — edit if client sent more/less)</span></label>
-          <input type="number" id="fReceivedAmount" step="0.01" min="0">
-        </div>
+        <div id="paymentDetailsBody">
+          <div class="dp-pct-row" id="dpPctRow">
+            <label style="font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--steel);">DP %</label>
+            <input type="number" id="fDpPct" value="50" min="0" max="100" step="1">
+            <span id="dpSummary">Grand total ₱0.00 — DP ₱0.00</span>
+          </div>
 
-        <div id="prevDpSection" style="display:none;">
-          <label style="display:block; font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--steel); margin-bottom:7px;">Previous Downpayment Records (optional)</label>
-          <div id="prevDpList"></div>
-          <button type="button" class="dpitem-addbtn" id="prevDpAddBtn">+ Add downpayment record</button>
+          <div class="field" id="receivedAmountField">
+            <label style="font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--steel);">Amount Received <span style="color:var(--frost-dim); text-transform:none; letter-spacing:0;">(auto from DP% — edit if client sent more/less)</span></label>
+            <input type="number" id="fReceivedAmount" step="0.01" min="0">
+          </div>
+
+          <div id="prevDpSection" style="display:none;">
+            <label style="display:block; font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--steel); margin-bottom:7px;">Previous Downpayment Records (optional)</label>
+            <div id="prevDpList"></div>
+            <button type="button" class="dpitem-addbtn" id="prevDpAddBtn">+ Add downpayment record</button>
+          </div>
         </div>
       </div>
 
@@ -938,6 +950,14 @@
   let discountRecords = [];
   let grandTotalOverride = null; // null = auto-sum from items; number = user override
   let receivedAmountOverride = null; // null = auto (% of grand total / final installment); number = actual amount received
+  // Collapsed-by-default "Order Adjustments" / "Payment Details" panels — each
+  // flag is ANDed with the normal type-based visibility rule for that field.
+  let paymentDetailsOpen = { amountDue: false, downpayment: false };
+
+  function refreshDpPctAndPrevDpVisibility(){
+    $('dpPctRow').style.display = (currentType === 'downpayment' && paymentDetailsOpen.downpayment) ? '' : 'none';
+    $('prevDpSection').style.display = (currentType === 'full' && paymentDetailsOpen.downpayment) ? '' : 'none';
+  }
   let activePendingNo = null; // set while a pending invoice is loaded into the form for payment
 
   const MOCKUP_FEE = 560;
@@ -1047,7 +1067,7 @@
     // grand total, or a final installment after previous downpayments) —
     // for a plain Full Payment the Grand Total field already is that figure.
     const receivedField = $('receivedAmountField');
-    const showReceivedField = !isFull || hasPrevDp;
+    const showReceivedField = (!isFull || hasPrevDp) && paymentDetailsOpen.amountDue;
     if(receivedField) receivedField.style.display = showReceivedField ? '' : 'none';
     const receivedLabel = document.querySelector('#receivedAmountField label');
     if(receivedLabel){
@@ -1161,8 +1181,7 @@
     syncModeSelect();
     updateFieldVisibility();
 
-    $('dpPctRow').style.display = type === 'downpayment' ? '' : 'none';
-    $('prevDpSection').style.display = type === 'full' ? '' : 'none';
+    refreshDpPctAndPrevDpVisibility();
     if(type === 'full') renderPrevDpForm();
 
     refreshNextNo();
@@ -1216,6 +1235,53 @@
 
   $('fNeedsOR').addEventListener('change', function(){
     updateFieldVisibility();
+    updatePreview();
+  });
+
+  function syncAdjustmentToggleButtons(){
+    $('feeToggleBtn').classList.toggle('active', $('fMockupFee').checked);
+    $('orToggleBtn').classList.toggle('active', $('fNeedsOR').checked);
+    const discountOpen = $('discountSection').style.display !== 'none';
+    $('discountToggleBtn').classList.toggle('active', discountOpen);
+    $('amountDueToggleBtn').classList.toggle('active', paymentDetailsOpen.amountDue);
+    $('downpaymentToggleBtn').classList.toggle('active', paymentDetailsOpen.downpayment);
+  }
+
+  $('feeToggleBtn').addEventListener('click', function(){
+    $('fMockupFee').checked = !$('fMockupFee').checked;
+    $('fMockupFee').dispatchEvent(new Event('change'));
+    syncAdjustmentToggleButtons();
+  });
+
+  $('orToggleBtn').addEventListener('click', function(){
+    $('fNeedsOR').checked = !$('fNeedsOR').checked;
+    $('fNeedsOR').dispatchEvent(new Event('change'));
+    syncAdjustmentToggleButtons();
+  });
+
+  $('discountToggleBtn').addEventListener('click', function(){
+    const sec = $('discountSection');
+    sec.style.display = (sec.style.display === 'none') ? '' : 'none';
+    syncAdjustmentToggleButtons();
+  });
+
+  $('amountDueToggleBtn').addEventListener('click', function(){
+    paymentDetailsOpen.amountDue = !paymentDetailsOpen.amountDue;
+    syncAdjustmentToggleButtons();
+    updatePreview();
+  });
+
+  $('downpaymentToggleBtn').addEventListener('click', function(){
+    paymentDetailsOpen.downpayment = !paymentDetailsOpen.downpayment;
+    refreshDpPctAndPrevDpVisibility();
+    syncAdjustmentToggleButtons();
+    updatePreview();
+  });
+
+  $('clearGrandTotal').addEventListener('click', function(e){
+    e.preventDefault();
+    grandTotalOverride = null;
+    $('fGrandTotal').value = '';
     updatePreview();
   });
 
@@ -1512,8 +1578,13 @@
     const t = typeLabels[currentType];
     $('lblName').textContent = t.name;
     $('lblIssuer').textContent = t.issuer;
-    $('dpPctRow').style.display = currentType === 'downpayment' ? '' : 'none';
-    $('prevDpSection').style.display = currentType === 'full' ? '' : 'none';
+    // Auto-expand the collapsed panels when there's restored data that
+    // belongs in them, so the user isn't hunting for it behind a button.
+    paymentDetailsOpen.downpayment = paymentDetailsOpen.downpayment || prevDpRecords.length > 0;
+    paymentDetailsOpen.amountDue = paymentDetailsOpen.amountDue || receivedAmountOverride !== null;
+    refreshDpPctAndPrevDpVisibility();
+    if(discountRecords.length > 0) $('discountSection').style.display = '';
+    syncAdjustmentToggleButtons();
     const submitBtn = $('submitBtn');
     if(submitBtn) submitBtn.textContent = 'Generate Receipt';
     updateFieldVisibility();
@@ -1794,6 +1865,10 @@
     $('fDpPct').value = 50;
     $('fMockupFee').checked = false;
     $('fNeedsOR').checked = false;
+    $('discountSection').style.display = 'none';
+    paymentDetailsOpen = { amountDue: false, downpayment: false };
+    refreshDpPctAndPrevDpVisibility();
+    syncAdjustmentToggleButtons();
     $('fProof').value = '';
     proofData = null;
     renderProofPreview();
@@ -1900,6 +1975,7 @@
   renderDpItemsForm();
   renderDiscountForm();
   setType('downpayment');
+  syncAdjustmentToggleButtons();
   loadRemoteLog();
   loadRemotePending();
 })();
