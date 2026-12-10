@@ -140,9 +140,6 @@
   /* ---------- form ---------- */
   form{padding:20px;}
   .field{margin-bottom:16px;}
-  #rform [hidden]{display:none;}
-
-
   .field label{
     display:block;
     font-family:'JetBrains Mono',monospace;
@@ -310,30 +307,6 @@
     margin-bottom:14px;
   }
   .dpitem-addbtn:hover{border-color:var(--frost); color:var(--frost);}
-  .optional-group{margin:14px 0;}
-  .optional-group h3{
-    margin:0 0 6px;
-    font:500 10.5px 'JetBrains Mono',monospace;
-    letter-spacing:0.08em;
-    text-transform:uppercase;
-    color:var(--frost-dim);
-  }
-  .optional-actions{
-    display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:6px;
-  }
-  .optional-actions .optional-add{
-    margin:0;
-    min-height:34px;
-    padding:6px;
-    font-size:10px;
-    letter-spacing:0.02em;
-  }
-  .optional-group .optional-field{margin:10px 0 0;}
-  .optional-field-heading{display:flex; align-items:baseline; justify-content:space-between; gap:8px;}
-  .optional-clear{border:0; padding:4px 0 4px 6px; background:transparent; color:var(--frost-dim); text-decoration:underline; cursor:pointer; font:inherit;}
-  .optional-clear:hover{color:var(--frost);}
   .dp-fee-toggle{
     display:flex; align-items:center; gap:8px;
     margin-bottom:14px;
@@ -348,6 +321,9 @@
     accent-color:var(--frost);
     cursor:pointer;
   }
+  .dp-pct-row{display:flex; align-items:center; gap:10px; margin-bottom:16px;}
+  .dp-pct-row input{width:70px; text-align:right; font-family:'JetBrains Mono',monospace;}
+  .dp-pct-row span{font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--steel);}
 
   /* ---------- proof of transaction upload ---------- */
   .proof-upload{
@@ -389,7 +365,6 @@
     font-size:13px;
   }
   .dp-item-line .lbl{font-weight:500;}
-  .discount-line .lbl{min-width:0; overflow-wrap:anywhere;}
   .dp-item-line .val{
     text-align:right;
     font-family:'JetBrains Mono',monospace;
@@ -748,37 +723,42 @@
         <label style="display:block; font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--steel); margin-bottom:7px;">Order Items</label>
         <div id="dpItemsList"></div>
         <button type="button" class="dpitem-addbtn" id="dpAddItem">+ Add item</button>
-        <input type="hidden" id="fDpPct" value="50">
-      </div>
-
-      <section class="optional-group" aria-labelledby="orderAdjustmentsTitle">
-        <h3 id="orderAdjustmentsTitle">Order Adjustments</h3>
-        <div class="optional-actions">
-          <button type="button" class="dpitem-addbtn optional-add" id="addDesignFee" aria-controls="designFeeField" data-add-field="designFeeField">+ Design Fee</button>
-          <button type="button" class="dpitem-addbtn optional-add" id="discountAddBtn" aria-controls="discountSection">+ Discount</button>
-          <button type="button" class="dpitem-addbtn optional-add" id="addGrandTotal" aria-controls="grandTotalField" data-add-field="grandTotalField">+ Edit Total</button>
-          <button type="button" class="dpitem-addbtn optional-add" id="addOfficialReceipt" aria-controls="officialReceiptField" data-add-field="officialReceiptField">+ Needs OR</button>
-        </div>
-        <label class="dp-fee-toggle" id="designFeeField" hidden>
+        <label class="dp-fee-toggle">
           <input type="checkbox" id="fMockupFee">
-          <span id="designFeeLabel">Apply Design/Template/Mockup Fee (&#8369;500)</span>
+          <span>Apply Design/Template/Mockup Fee (₱560)</span>
         </label>
-        <div class="field optional-field" id="discountSection" hidden>
-          <label id="discountSectionHeading">Discount (optional)</label>
-          <div id="discountList"></div>
-        </div>
-        <div class="field optional-field" id="grandTotalField" hidden>
-          <div class="optional-field-heading">
-            <label id="grandTotalFieldHeading">Grand Total <span>(auto-sums from items — edit to override)</span></label>
-            <button type="button" class="optional-clear" data-clear-field="grandTotalField" aria-label="Clear grand total override">Clear</button>
-          </div>
-          <input type="number" id="fGrandTotal" aria-labelledby="grandTotalFieldHeading" step="0.01" min="0">
-        </div>
-        <label class="dp-fee-toggle" id="officialReceiptField" hidden>
+        <label class="dp-fee-toggle">
           <input type="checkbox" id="fNeedsOR">
           <span>Needs OR &mdash; show BIR info &amp; QR on receipt</span>
         </label>
-      </section>
+
+        <div id="discountSection">
+          <label style="display:block; font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--steel); margin-bottom:7px;">Discount (optional)</label>
+          <div id="discountList"></div>
+          <button type="button" class="dpitem-addbtn" id="discountAddBtn">+ Add discount</button>
+        </div>
+
+        <div class="field" id="grandTotalField">
+          <label style="font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--steel);">Grand Total <span style="color:var(--frost-dim); text-transform:none; letter-spacing:0;">(auto-sums from items — edit to override)</span></label>
+          <input type="number" id="fGrandTotal" step="0.01" min="0">
+        </div>
+        <div class="dp-pct-row" id="dpPctRow">
+          <label style="font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--steel);">DP %</label>
+          <input type="number" id="fDpPct" value="50" min="0" max="100" step="1">
+          <span id="dpSummary">Grand total ₱0.00 — DP ₱0.00</span>
+        </div>
+
+        <div class="field" id="receivedAmountField">
+          <label style="font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--steel);">Amount Received <span style="color:var(--frost-dim); text-transform:none; letter-spacing:0;">(auto from DP% — edit if client sent more/less)</span></label>
+          <input type="number" id="fReceivedAmount" step="0.01" min="0">
+        </div>
+
+        <div id="prevDpSection" style="display:none;">
+          <label style="display:block; font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--steel); margin-bottom:7px;">Previous Downpayment Records (optional)</label>
+          <div id="prevDpList"></div>
+          <button type="button" class="dpitem-addbtn" id="prevDpAddBtn">+ Add downpayment record</button>
+        </div>
+      </div>
 
       <div class="field" id="paymentMethodField">
         <label>Payment Method</label>
@@ -791,39 +771,18 @@
         </select>
       </div>
 
-      <section class="optional-group" aria-labelledby="paymentDetailsTitle">
-        <h3 id="paymentDetailsTitle">Payment Details</h3>
-        <div class="optional-actions">
-          <button type="button" class="dpitem-addbtn optional-add" id="addReceivedAmount" aria-controls="receivedAmountField" data-add-field="receivedAmountField">+ Edit Received</button>
-          <button type="button" class="dpitem-addbtn optional-add" id="prevDpAddBtn" aria-controls="prevDpSection">+ Downpayment</button>
-          <button type="button" class="dpitem-addbtn optional-add" id="addProof" aria-controls="proofSection" data-add-field="proofSection">+ Payment Proof</button>
+      <div class="field">
+        <label>Proof of Transaction</label>
+        <label class="proof-upload" id="proofUploadLabel" for="fProof">
+          <span id="proofUploadText">Click to attach a screenshot / photo of payment</span>
+        </label>
+        <input type="file" id="fProof" accept="image/*,.pdf" style="display:none;">
+        <div id="proofPreviewWrap" style="display:none;">
+          <img id="proofPreviewImg" style="display:none;">
+          <div id="proofFileName" class="proof-filename-form"></div>
+          <button type="button" class="secbtn" id="proofRemove" style="margin-top:8px;">Remove attachment</button>
         </div>
-        <div class="field optional-field" id="receivedAmountField" hidden>
-          <div class="optional-field-heading">
-            <label id="receivedAmountFieldHeading">Amount Received <span>(auto from DP% — edit if client sent more/less)</span></label>
-            <button type="button" class="optional-clear" data-clear-field="receivedAmountField" aria-label="Clear payment amount override">Clear</button>
-          </div>
-          <input type="number" id="fReceivedAmount" aria-labelledby="receivedAmountFieldHeading" step="0.01" min="0">
-        </div>
-        <div class="field optional-field" id="prevDpSection" hidden>
-          <label id="prevDpSectionHeading">Previous Downpayment Records (optional)</label>
-          <div id="prevDpList"></div>
-        </div>
-        <div class="field optional-field" id="proofSection" hidden>
-          <div class="optional-field-heading">
-            <label>Proof of Transaction</label>
-            <button type="button" class="optional-clear" data-clear-field="proofSection" aria-label="Clear payment proof">Clear</button>
-          </div>
-          <label class="proof-upload" id="proofUploadLabel" tabindex="0" for="fProof">
-            <span id="proofUploadText">Click to attach a screenshot / photo of payment</span>
-          </label>
-          <input type="file" id="fProof" accept="image/*,.pdf" style="display:none;">
-          <div id="proofPreviewWrap" style="display:none;">
-            <img id="proofPreviewImg" style="display:none;">
-            <div id="proofFileName" class="proof-filename-form"></div>
-          </div>
-        </div>
-      </section>
+      </div>
 
       <div id="issuerField" class="field">
         <label id="lblIssuer">Received By</label>
@@ -981,8 +940,7 @@
   let receivedAmountOverride = null; // null = auto (% of grand total / final installment); number = actual amount received
   let activePendingNo = null; // set while a pending invoice is loaded into the form for payment
 
-  const MOCKUP_FEE = 500;
-  let mockupFeeAmount = MOCKUP_FEE;
+  const MOCKUP_FEE = 560;
 
   const PRODUCT_LIST = [
     'FROSTLINE Singlet',
@@ -1000,60 +958,50 @@
     const isFull = currentType === 'full';
     const pct = isFull ? 100 : (parseFloat($('fDpPct').value) || 0);
     const items = dpItems.map(it => ({ name: (it.name||'').trim(), price: it.price||0, qty: it.qty||0 }));
+    const totalQty = items.reduce((s,it)=> s + it.qty, 0);
     const itemsTotal = items.reduce((s,it)=> s + it.price*it.qty, 0);
     const feeApplies = $('fMockupFee').checked;
-    const fee = feeApplies ? mockupFeeAmount : 0;
+    const fee = feeApplies ? MOCKUP_FEE : 0;
     const discountTotal = discountRecords.reduce((s,r)=> s + (parseFloat(r.amount) || 0), 0);
     const autoGrandTotal = Math.max(itemsTotal + fee - discountTotal, 0);
     const grandTotal = grandTotalOverride !== null ? grandTotalOverride : autoGrandTotal;
-    const paymentTarget = grandTotal * (pct / 100);
-    const prevDpList = prevDpRecords
+    const autoDpAmount = isFull ? grandTotal : grandTotal * (pct/100);
+    const prevDpList = isFull
+      ? prevDpRecords
           .map(r => ({
             amount: parseFloat(r.amount) || 0,
             dateVal: r.date || '',
             date: r.date ? new Date(r.date+'T00:00:00').toLocaleDateString('en-PH',{year:'numeric',month:'short',day:'numeric'}) : ''
           }))
-          .filter(r => r.amount > 0);
+          .filter(r => r.amount > 0)
+      : [];
     const prevDpAmount = prevDpList.reduce((s,r)=> s + r.amount, 0);
-    const hasPrevDp = prevDpAmount > 0;
-    const autoAmount = Math.max(paymentTarget - prevDpAmount, 0);
+    const hasPrevDp = isFull && prevDpAmount > 0;
+    const autoFinalPaymentAmount = hasPrevDp ? Math.max(grandTotal - prevDpAmount, 0) : autoDpAmount;
+    // Amount Received override: lets staff record what actually came in
+    // (clients sometimes send more than the computed downpayment/final
+    // installment) without that extra amount being swallowed by rounding
+    // against the auto-calculated figure.
     const isReceivedOverridden = receivedAmountOverride !== null;
-    const amountReceived = isReceivedOverridden ? receivedAmountOverride : autoAmount;
-    const balance = Math.max(grandTotal - prevDpAmount - amountReceived, 0);
+    const dpAmount = (!hasPrevDp && isReceivedOverridden) ? receivedAmountOverride : autoDpAmount;
+    const finalPaymentAmount = (hasPrevDp && isReceivedOverridden) ? receivedAmountOverride : autoFinalPaymentAmount;
     const isOverridden = grandTotalOverride !== null;
-    return { items, feeApplies, fee, discountTotal, grandTotal, isOverridden, amountReceived, isReceivedOverridden, dpPct: pct, isFull, prevDpList, prevDpAmount, hasPrevDp, balance };
+    return { items, itemsTotal, totalQty, feeApplies, fee, discountTotal, autoGrandTotal, grandTotal, isOverridden, dpAmount, autoDpAmount, isReceivedOverridden, dpPct: pct, isFull, prevDpList, prevDpAmount, hasPrevDp, finalPaymentAmount, autoFinalPaymentAmount };
   }
 
   function renderPrevDpForm(){
     $('prevDpList').innerHTML = prevDpRecords.map(r => `
       <div class="prevdp-row">
-        <input type="date" class="prevdp-date" aria-label="Downpayment date" data-field="date" data-id="${r.id}" value="${r.date || ''}">
-        <input type="number" class="prevdp-amount" aria-label="Downpayment amount" data-field="amount" data-id="${r.id}" placeholder="0.00" step="0.01" min="0" value="${r.amount || ''}">
+        <input type="date" class="prevdp-date" data-field="date" data-id="${r.id}" value="${r.date || ''}">
+        <input type="number" class="prevdp-amount" data-field="amount" data-id="${r.id}" placeholder="0.00" step="0.01" min="0" value="${r.amount || ''}">
         <button type="button" class="dpitem-remove" data-prevdp-remove="${r.id}" title="Remove record">&times;</button>
       </div>`).join('');
-  }
-
-  function escapeDiscountLabel(text){
-    return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
-
-  function getDiscountLines(discountTotal){
-    if(discountTotal <= 0) return [];
-    return discountRecords.flatMap(record => {
-      const amount = parseFloat(record.amount) || 0;
-      if(!amount) return [];
-      const description = (record.label || '').trim();
-      return [{
-        label: description ? 'Discount — ' + description : 'Discount',
-        value: (amount > 0 ? '−' : '+') + fmt(Math.abs(amount))
-      }];
-    });
   }
 
   function renderDiscountForm(){
     $('discountList').innerHTML = discountRecords.map(r => `
       <div class="prevdp-row">
-        <input type="text" class="discount-label" data-field="label" data-id="${r.id}" placeholder="Reason (optional)" value="${escapeDiscountLabel(r.label || '')}">
+        <input type="text" class="discount-label" data-field="label" data-id="${r.id}" placeholder="Reason (optional)" value="${(r.label||'').replace(/"/g,'&quot;')}">
         <input type="number" class="prevdp-amount" data-field="amount" data-id="${r.id}" placeholder="0.00" step="0.01" min="0" value="${r.amount || ''}">
         <button type="button" class="dpitem-remove" data-discount-remove="${r.id}" title="Remove discount">&times;</button>
       </div>`).join('');
@@ -1082,10 +1030,11 @@
     }).join('');
   }
 
-  function renderDpTablePreview(totals){
-    const { items, feeApplies, fee, discountTotal, grandTotal, isOverridden, amountReceived, dpPct, isFull, hasPrevDp, prevDpList, balance, isReceivedOverridden } = totals;
+  function renderDpTablePreview(){
+    const { items, itemsTotal, feeApplies, fee, discountTotal, grandTotal, isOverridden, dpAmount, dpPct, totalQty, isFull, hasPrevDp, prevDpList, prevDpAmount, finalPaymentAmount, isReceivedOverridden } = computeDpTotals();
     const activeItems = items.filter(it => it.name || it.price || it.qty);
     const list = activeItems.length ? activeItems : items;
+    const balance = Math.max(grandTotal - dpAmount, 0);
 
     // Keep the Grand Total input in sync with the current computed value,
     // unless the field currently has focus (don't fight the user mid-edit).
@@ -1093,14 +1042,22 @@
       $('fGrandTotal').value = grandTotal ? grandTotal.toFixed(2) : '';
     }
 
-    const receivedLabel = $('receivedAmountFieldHeading');
-    const amountLabel = docCategory === 'invoice' ? 'Amount Due Now' : 'Amount Received';
-    const basis = isFull ? 'grand total' : 'DP%';
-    $('addReceivedAmount').textContent = docCategory === 'invoice' ? '+ Edit Amount Due' : '+ Edit Received';
-    const credit = hasPrevDp ? ', less previous downpayments' : '';
-    receivedLabel.innerHTML = amountLabel + ' <span>(auto from ' + basis + credit + ' - edit to override)</span>';
+    // The "Amount Received" override only makes sense where a payment
+    // amount is actually being computed from something else (a DP% of the
+    // grand total, or a final installment after previous downpayments) —
+    // for a plain Full Payment the Grand Total field already is that figure.
+    const receivedField = $('receivedAmountField');
+    const showReceivedField = !isFull || hasPrevDp;
+    if(receivedField) receivedField.style.display = showReceivedField ? '' : 'none';
+    const receivedLabel = document.querySelector('#receivedAmountField label');
+    if(receivedLabel){
+      receivedLabel.innerHTML = hasPrevDp
+        ? 'Amount Received <span style="color:var(--frost-dim); text-transform:none; letter-spacing:0;">(auto from remaining balance — edit if client sent more/less)</span>'
+        : 'Amount Received <span style="color:var(--frost-dim); text-transform:none; letter-spacing:0;">(auto from DP% — edit if client sent more/less)</span>';
+    }
+    const receivedForDisplay = hasPrevDp ? finalPaymentAmount : dpAmount;
     if(document.activeElement !== $('fReceivedAmount')){
-      $('fReceivedAmount').value = amountReceived.toFixed(2);
+      $('fReceivedAmount').value = receivedForDisplay ? receivedForDisplay.toFixed(2) : '';
     }
 
     const itemLines = list.map(it => {
@@ -1113,36 +1070,40 @@
       ? `<div class="dp-item-line"><span class="lbl">Design/Template/Mockup Fee</span><span class="val">${fmt(fee)}</span></div>`
       : '';
 
-    const discountLines = getDiscountLines(discountTotal).map(({ label, value }) =>
-      `<div class="dp-item-line discount-line"><span class="lbl">${escapeDiscountLabel(label)}</span><span class="val">${value}</span></div>`
-    ).join('');
+    const discountLine = discountTotal > 0
+      ? `<div class="dp-item-line"><span class="lbl">Discount</span><span class="val">&minus;${fmt(discountTotal)}</span></div>`
+      : '';
 
-    let paidLineLabel;
+    let paidLineLabel, paidLineAmount;
     if(isFull && hasPrevDp){
       paidLineLabel = docCategory === 'invoice' ? 'Final Payment (Due)' : 'Final Payment Received';
+      paidLineAmount = finalPaymentAmount;
     } else if(isFull){
-      paidLineLabel = docCategory === 'invoice' ? 'Amount to be Paid (Full)' : (balance >= 0.005 ? 'Amount Received' : 'Amount Received (Paid in Full)');
+      paidLineLabel = docCategory === 'invoice' ? 'Amount to be Paid (Full)' : 'Amount Received (Paid in Full)';
+      paidLineAmount = dpAmount;
     } else {
       paidLineLabel = docCategory === 'invoice' ? `Amount to be Paid (${dpPct}%)` : `Downpayment Received (${dpPct}%)`;
+      paidLineAmount = dpAmount;
     }
-    if(isReceivedOverridden && docCategory !== 'invoice'){ paidLineLabel += ' (adjusted)'; }
 
-    const balanceBlock = isFull && balance < 0.005
+    const balanceBlock = isFull
       ? ''
       : `<div class="aline due"><span>Balance — Unpaid</span><span class="val">${fmt(balance)}</span></div>
          <div class="dp-due-note">Payable upon completion, before release of customized item(s).</div>`;
 
-    const breakdownBlock = hasPrevDp
+    const breakdownBlock = (isFull && hasPrevDp)
       ? prevDpList.map((r, i) => `<div class="aline"><span>Downpayment ${prevDpList.length > 1 ? (i+1) + ' ' : ''}Paid${r.date ? ' (' + r.date + ')' : ''}</span><span class="val">${fmt(r.amount)}</span></div>`).join('')
       : '';
 
     $('dpTablePreview').innerHTML = `
-      <div class="dp-lines">${itemLines}${feeLine}${discountLines}</div>
-      <div class="aline"><span>Grand total${isOverridden ? ' (adjusted)' : ''}</span><span class="val">${fmt(grandTotal)}</span></div>
+      <div class="dp-lines">${itemLines}${feeLine}${discountLine}</div>
+      <div class="aline"><span>Grand total</span><span class="val">${fmt(grandTotal)}</span></div>
       ${breakdownBlock}
-      <div class="aline total"><span>${paidLineLabel}</span><span class="val">${fmt(amountReceived)}</span></div>
+      <div class="aline total"><span>${paidLineLabel}</span><span class="val">${fmt(paidLineAmount)}</span></div>
       ${balanceBlock}`;
 
+    const summary = $('dpSummary');
+    if(summary) summary.textContent = `Grand total ${fmt(grandTotal)} — DP ${fmt(dpAmount)}`;
   }
 
   const typeLabels = {
@@ -1200,6 +1161,9 @@
     syncModeSelect();
     updateFieldVisibility();
 
+    $('dpPctRow').style.display = type === 'downpayment' ? '' : 'none';
+    $('prevDpSection').style.display = type === 'full' ? '' : 'none';
+    if(type === 'full') renderPrevDpForm();
 
     refreshNextNo();
     updatePreview();
@@ -1208,10 +1172,7 @@
   
   function updatePreview(){
     const t = typeLabels[currentType];
-    const totals = computeDpTotals();
-    const docLabel = totals.isFull && docCategory === 'receipt' && totals.balance >= 0.005
-      ? 'PAYMENT RECEIPT'
-      : docStrings[currentType][docCategory];
+    const docLabel = docStrings[currentType][docCategory];
     const name = $('fName').value.trim() || '—';
     const method = $('fMethod').value;
     const issuer = $('fIssuer').value.trim() || '—';
@@ -1230,7 +1191,7 @@
     $('rNotesWrap').style.display = notes ? '' : 'none';
     $('rNotes').textContent = notes;
 
-    renderDpTablePreview(totals);
+    renderDpTablePreview();
   }
 
   document.querySelectorAll('#docToggle button').forEach(b=>{
@@ -1246,42 +1207,14 @@
     $(id).addEventListener('change', updatePreview);
   });
 
-  const optionalAddButtons = document.querySelectorAll('[data-add-field]');
-
-  function showOptionalField(id, visible){
-    $(id).hidden = !visible;
-    const addButton = document.querySelector('[data-add-field="' + id + '"]');
-    if(addButton) addButton.hidden = visible;
-  }
-
-  optionalAddButtons.forEach(button => button.addEventListener('click', function(){
-    const id = button.dataset.addField;
-    showOptionalField(id, true);
-    const field = $(id);
-    const control = field.querySelector('input');
-    if(control.type === 'checkbox'){
-      if(id === 'designFeeField'){
-        mockupFeeAmount = MOCKUP_FEE;
-        $('designFeeLabel').textContent = 'Apply Design/Template/Mockup Fee (' + fmt(mockupFeeAmount) + ')';
-      }
-      control.checked = true;
-      control.dispatchEvent(new Event('change', { bubbles: true }));
-    }
-    if(control.type !== 'file') control.focus();
-    else $('proofUploadLabel').focus();
-  }));
-
+  $('fDpPct').addEventListener('input', updatePreview);
   $('fMockupFee').addEventListener('change', function(){
-    showOptionalField('designFeeField', this.checked);
-    if(!this.checked) $('addDesignFee').focus();
     grandTotalOverride = null; // fee toggled — go back to auto-sum
     receivedAmountOverride = null;
     updatePreview();
   });
 
   $('fNeedsOR').addEventListener('change', function(){
-    showOptionalField('officialReceiptField', this.checked);
-    if(!this.checked) $('addOfficialReceipt').focus();
     updateFieldVisibility();
     updatePreview();
   });
@@ -1299,7 +1232,6 @@
   });
 
   $('prevDpAddBtn').addEventListener('click', function(){
-    showOptionalField('prevDpSection', true);
     prevDpRecords.push({ id: prevDpNextId++, date: '', amount: 0 });
     renderPrevDpForm();
     updatePreview();
@@ -1321,16 +1253,11 @@
     if(!removeId) return;
     const id = Number(removeId);
     prevDpRecords = prevDpRecords.filter(r => r.id !== id);
-    if(!prevDpRecords.length){
-      showOptionalField('prevDpSection', false);
-      $('prevDpAddBtn').focus();
-    }
     renderPrevDpForm();
     updatePreview();
   });
 
   $('discountAddBtn').addEventListener('click', function(){
-    showOptionalField('discountSection', true);
     discountRecords.push({ id: discountNextId++, label: '', amount: 0 });
     renderDiscountForm();
     grandTotalOverride = null;
@@ -1344,13 +1271,10 @@
     const id = Number(t.dataset.id);
     const record = discountRecords.find(r => r.id === id);
     if(!record) return;
-    if(t.dataset.field === 'label'){
-      record.label = t.value;
-    } else {
-      record[t.dataset.field] = parseFloat(t.value) || 0;
-      grandTotalOverride = null;
-      receivedAmountOverride = null;
-    }
+    if(t.dataset.field === 'label') record.label = t.value;
+    else record[t.dataset.field] = parseFloat(t.value) || 0;
+    grandTotalOverride = null;
+    receivedAmountOverride = null;
     updatePreview();
   });
 
@@ -1359,10 +1283,6 @@
     if(!removeId) return;
     const id = Number(removeId);
     discountRecords = discountRecords.filter(r => r.id !== id);
-    if(!discountRecords.length){
-      showOptionalField('discountSection', false);
-      $('discountAddBtn').focus();
-    }
     renderDiscountForm();
     grandTotalOverride = null;
     receivedAmountOverride = null;
@@ -1432,7 +1352,7 @@
     lines.push($('rNameLbl').textContent + ': ' + $('rName').textContent);
     lines.push('Method: ' + $('rMethod').textContent);
     lines.push('');
-    const { items, feeApplies, fee, discountTotal, grandTotal, isOverridden, amountReceived, dpPct, isFull, hasPrevDp, prevDpList, balance, isReceivedOverridden } = computeDpTotals();
+    const { items, feeApplies, fee, grandTotal, isOverridden, dpAmount, dpPct, isFull, hasPrevDp, prevDpList, finalPaymentAmount, discountTotal } = computeDpTotals();
     items.forEach(it=>{
       if(!it.name && !it.price && !it.qty) return;
       lines.push(`${it.name || 'Item'} — ${it.qty} pc(s) x ${fmt(it.price)} = ${fmt(it.price*it.qty)}`);
@@ -1440,28 +1360,30 @@
     if(feeApplies){
       lines.push('Design/Template/Mockup Fee: ' + fmt(fee));
     }
-    getDiscountLines(discountTotal).forEach(({ label, value }) => {
-      lines.push(label + ': ' + value);
-    });
+    if(discountTotal > 0){
+      lines.push('Discount: -' + fmt(discountTotal));
+    }
     lines.push('');
-    lines.push(`Grand Total${isOverridden ? ' (adjusted)' : ''}: ` + fmt(grandTotal));
-    if(hasPrevDp){
+    lines.push(`Grand Total: ` + fmt(grandTotal));
+    if(isFull && hasPrevDp){
       prevDpList.forEach((r, i) => {
         lines.push(`Downpayment ${prevDpList.length > 1 ? (i+1) + ' ' : ''}Paid${r.date ? ' (' + r.date + ')' : ''}: ` + fmt(r.amount));
       });
     }
-    let paidLineLabel;
+    let paidLineLabel, paidLineAmount;
     if(isFull && hasPrevDp){
       paidLineLabel = docCategory === 'invoice' ? 'Final Payment (Due)' : 'Final Payment Received';
+      paidLineAmount = finalPaymentAmount;
     } else if(isFull){
-      paidLineLabel = docCategory === 'invoice' ? 'Amount to be Paid (Full)' : (balance >= 0.005 ? 'Amount Received' : 'Amount Received (Paid in Full)');
+      paidLineLabel = docCategory === 'invoice' ? 'Amount to be Paid (Full)' : 'Amount Received (Paid in Full)';
+      paidLineAmount = dpAmount;
     } else {
       paidLineLabel = docCategory === 'invoice' ? `Amount to be Paid (${dpPct}%)` : `Downpayment Received (${dpPct}%)`;
+      paidLineAmount = dpAmount;
     }
-    if(isReceivedOverridden && docCategory !== 'invoice'){ paidLineLabel += ' (adjusted)'; }
-    lines.push(`${paidLineLabel}: ` + fmt(amountReceived));
-    if(!isFull || balance >= 0.005){
-      lines.push('Balance — Unpaid: ' + fmt(balance) + ' (payable upon completion, before release of customized item(s))');
+    lines.push(`${paidLineLabel}: ` + fmt(paidLineAmount));
+    if(!isFull){
+      lines.push('Balance — Unpaid: ' + fmt(Math.max(grandTotal - dpAmount, 0)) + ' (payable upon completion, before release of customized item(s))');
     }
     const notes = $('rNotes').textContent;
     if(notes){ lines.push(''); lines.push('Notes: ' + notes); }
@@ -1565,11 +1487,8 @@
     $('fNotes').value = p.notes || '';
     $('fDate').value = todayStr(); // date the payment is actually received
     $('fMockupFee').checked = !!p.mockupFee;
-    // Older pending invoices were created with the original fee.
-    mockupFeeAmount = p.mockupFee ? (p.mockupFeeAmount ?? 560) : MOCKUP_FEE;
-    $('designFeeLabel').textContent = 'Apply Design/Template/Mockup Fee (' + fmt(mockupFeeAmount) + ')';
     $('fNeedsOR').checked = !!p.needsOR;
-    $('fDpPct').value = p.dpPct ?? 50;
+    $('fDpPct').value = p.dpPct || 50;
 
     dpItems = (p.items && p.items.length ? p.items : [{name:'',price:0,qty:0},{name:'',price:0,qty:0}])
       .map(it => ({ id: dpNextId++, name: it.name || '', price: it.price || 0, qty: it.qty || 0 }));
@@ -1577,12 +1496,6 @@
     discountRecords = (p.discount || []).map(r => ({ id: discountNextId++, label: r.label || '', amount: r.amount || 0 }));
     grandTotalOverride = (typeof p.grandTotalOverride === 'number') ? p.grandTotalOverride : null;
     receivedAmountOverride = (typeof p.receivedAmountOverride === 'number') ? p.receivedAmountOverride : null;
-    showOptionalField('designFeeField', !!p.mockupFee);
-    showOptionalField('officialReceiptField', !!p.needsOR);
-    showOptionalField('discountSection', discountRecords.length > 0);
-    showOptionalField('grandTotalField', grandTotalOverride !== null);
-    showOptionalField('receivedAmountField', receivedAmountOverride !== null);
-    showOptionalField('prevDpSection', prevDpRecords.length > 0);
     renderDpItemsForm();
     renderPrevDpForm();
     renderDiscountForm();
@@ -1599,6 +1512,8 @@
     const t = typeLabels[currentType];
     $('lblName').textContent = t.name;
     $('lblIssuer').textContent = t.issuer;
+    $('dpPctRow').style.display = currentType === 'downpayment' ? '' : 'none';
+    $('prevDpSection').style.display = currentType === 'full' ? '' : 'none';
     const submitBtn = $('submitBtn');
     if(submitBtn) submitBtn.textContent = 'Generate Receipt';
     updateFieldVisibility();
@@ -1645,7 +1560,6 @@
       no: entry.no, docCategory: entry.docCategory, type: entry.type,
       name: entry.name, date: entry.date,
       total: entry.total, paid: entry.paid, bal: entry.bal,
-      prevDpAmount: entry.prevDpAmount,
       hasProof: !!entry.proof
     };
     fetch('/api/log', {
@@ -1671,9 +1585,8 @@
     if(!entry) return;
     const next = parseFloat(rawValue);
     if(!isFinite(next) || next < 0){ renderLog(); return; } // invalid — just redraw, discarding the edit
-    const previousPaid = entry.prevDpAmount ?? Math.max(entry.total - entry.bal - entry.paid, 0);
     entry.total = next;
-    entry.bal = Math.max(next - previousPaid - entry.paid, 0);
+    entry.bal = Math.max(next - entry.paid, 0);
     renderLog();
     updateRemoteLogEntry(entry.no, { total: entry.total, bal: entry.bal });
   }
@@ -1795,7 +1708,9 @@
   });
 
   function buildCurrentEntry(){
-    const { grandTotal, amountReceived, balance, prevDpAmount } = computeDpTotals();
+    const { grandTotal, dpAmount, isFull, hasPrevDp, finalPaymentAmount } = computeDpTotals();
+    const paidToday = (isFull && hasPrevDp) ? finalPaymentAmount : dpAmount;
+    const bal = isFull ? 0 : Math.max(grandTotal - dpAmount, 0);
     return {
       no: $('rNo').textContent,
       docCategory: docCategory === 'invoice' ? 'Invoice' : 'Receipt',
@@ -1803,9 +1718,8 @@
       name: $('fName').value.trim() || '—',
       date: $('rDate').textContent,
       total: grandTotal,
-      paid: amountReceived,
-      bal: balance,
-      prevDpAmount,
+      paid: paidToday,
+      bal: bal,
       proof: proofData ? { dataUrl: proofData.dataUrl, isImage: proofData.isImage, name: proofData.name } : null
     };
   }
@@ -1823,7 +1737,8 @@
 
   function savePendingInvoice(){
     updatePreview();
-    const { grandTotal, amountReceived } = computeDpTotals();
+    const { grandTotal, dpAmount, isFull, hasPrevDp, finalPaymentAmount } = computeDpTotals();
+    const amountDueNow = (isFull && hasPrevDp) ? finalPaymentAmount : dpAmount;
     const entry = {
       no: $('rNo').textContent,
       type: currentType,
@@ -1834,14 +1749,13 @@
       dateVal: $('fDate').value,
       items: dpItems.map(it => ({ name: it.name || '', price: it.price || 0, qty: it.qty || 0 })),
       mockupFee: $('fMockupFee').checked,
-      mockupFeeAmount,
       dpPct: parseFloat($('fDpPct').value) || 0,
       prevDp: prevDpRecords.map(r => ({ amount: r.amount || 0, date: r.date || '' })),
       discount: discountRecords.map(r => ({ label: r.label || '', amount: r.amount || 0 })),
       grandTotalOverride: grandTotalOverride,
       receivedAmountOverride: receivedAmountOverride,
       needsOR: $('fNeedsOR').checked,
-      amountDue: amountReceived,
+      amountDue: amountDueNow,
       contractValue: grandTotal,
       proof: proofData ? { dataUrl: proofData.dataUrl, isImage: proofData.isImage, name: proofData.name } : null,
       createdAt: Date.now()
@@ -1879,10 +1793,6 @@
     $('fDate').value = todayStr();
     $('fDpPct').value = 50;
     $('fMockupFee').checked = false;
-    mockupFeeAmount = MOCKUP_FEE;
-    optionalAddButtons.forEach(button => showOptionalField(button.dataset.addField, false));
-    showOptionalField('discountSection', false);
-    showOptionalField('prevDpSection', false);
     $('fNeedsOR').checked = false;
     $('fProof').value = '';
     proofData = null;
@@ -1904,13 +1814,6 @@
     const submitBtn = $('submitBtn');
     if(submitBtn) submitBtn.textContent = docCategory === 'invoice' ? 'Save Pending Invoice' : 'Generate Receipt';
     updatePreview();
-  });
-
-  $('proofUploadLabel').addEventListener('keydown', function(e){
-    if(e.key === 'Enter' || e.key === ' '){
-      e.preventDefault();
-      $('fProof').click();
-    }
   });
 
   $('printBtn').addEventListener('click', function(){ window.print(); });
@@ -1947,8 +1850,6 @@
     const label = $('proofUploadText');
     if(!proofData){
       wrap.style.display = 'none';
-      $('proofPreviewImg').removeAttribute('src');
-      $('proofFileName').textContent = '';
       label.textContent = 'Click to attach a screenshot / photo of payment';
       return;
     }
@@ -1970,28 +1871,18 @@
     const isImage = file.type.startsWith('image/');
     const reader = new FileReader();
     reader.onload = function(ev){
-      if($('fProof').files[0] !== file) return;
       proofData = { dataUrl: ev.target.result, isImage, name: file.name };
       renderProofPreview();
     };
     reader.readAsDataURL(file);
   });
 
-  document.querySelectorAll('[data-clear-field]').forEach(button => button.addEventListener('click', function(){
-    const id = button.dataset.clearField;
-    if(id === 'grandTotalField'){
-      grandTotalOverride = null;
-    } else if(id === 'receivedAmountField'){
-      receivedAmountOverride = null;
-    } else {
-      proofData = null;
-      $('fProof').value = '';
-      renderProofPreview();
-    }
-    showOptionalField(id, false);
-    document.querySelector('[data-add-field="' + id + '"]').focus();
-    updatePreview();
-  }));
+  $('proofRemove').addEventListener('click', function(e){
+    e.preventDefault();
+    proofData = null;
+    $('fProof').value = '';
+    renderProofPreview();
+  });
 
   function todayStr(){
     const d = new Date();
